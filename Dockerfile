@@ -9,7 +9,7 @@ COPY web web
 RUN bun run --cwd web build \
  && bun build server/src/index.ts --target bun --outfile server/dist/server.js
 
-FROM oven/bun:1.3.13-slim
+FROM oven/bun:1.3.13-alpine
 WORKDIR /app
 ENV NODE_ENV=production PORT=3000 DB_PATH=/data/preco-vivo.db WEB_DIST=/app/web
 COPY --from=build /app/server/dist/server.js ./server.js

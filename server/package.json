@@ -9,10 +9,11 @@
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {
-    "hono": "^4.13.8"
+    "@hono/bun": "^1.0.2",
+    "hono": "^5.0.3"
   },
   "devDependencies": {
-    "@types/bun": "^1.4.2",
-    "typescript": "~6.0.2"
+    "@types/bun": "^1.4.5",
+    "typescript": "~7.0.2"
   }
 }

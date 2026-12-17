@@ -8,20 +8,20 @@ Sonido 2.5.0, usando o CSS real do app.
 
 ## Componentes trocados
 
-| Componente | Antes (preco-vivo) | Depois (`@juninmd/sonido`) | Arquivos |
-| --- | --- | --- | --- |
-| Cabeçalho | `<h1>` solto, com `aria-labelledby` na `<section>` | `PageHeader` com `titleAs="h1"` e `accent` (lavada radial) | `web/src/pages/ProductsPage.tsx`, `ReceiptsPage.tsx`, `ScanPage.tsx`, `SettingsPage.tsx`, `SuggestionsPage.tsx`, `ProductPage.tsx` |
-| Busca | `label.sr-only` + `<input type="search">` | `SearchField` (rótulo oculto, limpar e Esc) | `web/src/pages/ProductsPage.tsx` |
-| Select | `label.sr-only` + `<select>` | `Select` (`hideLabel`, `<select>` nativo estilizado) | `web/src/pages/ProductsPage.tsx` |
-| Botão | `button.primary`, `.secondary`, `.big`, `.link` | `Button` com `variant`, `size`, `loading`, `href` e `aria-busy` | todas as páginas |
-| Pílula de tendência | `<span class="trend up/down/flat">` | `Badge` com `tone` semântico (alta = `danger`, queda = `success`, estável = `neutral`) | `web/src/pages/ProductsPage.tsx` |
-| Cartão | `<div class="card">` / `<li class="card">` | `Card surface="solid" padding="sm"` (mantém `.card.ok` verde) | `web/src/pages/ScanPage.tsx`, `SuggestionsPage.tsx` |
-| Estado vazio | `<p class="muted">` | `EmptyState` com título e descrição | `ProductsPage.tsx`, `ReceiptsPage.tsx`, `SuggestionsPage.tsx` |
-| Carregando | `<p role="status">Carregando…</p>` | `Skeleton` (`role="status"` e `aria-busy`) | `ProductsPage.tsx`, `ReceiptsPage.tsx`, `ProductPage.tsx`, `SuggestionsPage.tsx` |
-| Campo de texto | `label` + `<input>` | `TextField` (rótulo, hint, erro e `aria-describedby`) | `ScanPage.tsx`, `SettingsPage.tsx`, `ProductPage.tsx` |
-| Seletor de unidade | `fieldset.segmented` com `aria-pressed` | `SubTabs` (tablist com foco itinerante) | `web/src/pages/ProductPage.tsx` |
-| Tabela de compras | `<table>` escrita à mão | `DataTable` com ordenação por coluna (`aria-sort`) | `web/src/pages/ProductPage.tsx` |
-| Pílula de mercado | `<span class="muted small">` | `Badge tone="neutral"` | `web/src/pages/ProductPage.tsx` |
+| Componente          | Antes (preco-vivo)                                 | Depois (`@juninmd/sonido`)                                                             | Arquivos                                                                                                                           |
+| ------------------- | -------------------------------------------------- | -------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------- |
+| Cabeçalho           | `<h1>` solto, com `aria-labelledby` na `<section>` | `PageHeader` com `titleAs="h1"` e `accent` (lavada radial)                             | `web/src/pages/ProductsPage.tsx`, `ReceiptsPage.tsx`, `ScanPage.tsx`, `SettingsPage.tsx`, `SuggestionsPage.tsx`, `ProductPage.tsx` |
+| Busca               | `label.sr-only` + `<input type="search">`          | `SearchField` (rótulo oculto, limpar e Esc)                                            | `web/src/pages/ProductsPage.tsx`                                                                                                   |
+| Select              | `label.sr-only` + `<select>`                       | `Select` (`hideLabel`, `<select>` nativo estilizado)                                   | `web/src/pages/ProductsPage.tsx`                                                                                                   |
+| Botão               | `button.primary`, `.secondary`, `.big`, `.link`    | `Button` com `variant`, `size`, `loading`, `href` e `aria-busy`                        | todas as páginas                                                                                                                   |
+| Pílula de tendência | `<span class="trend up/down/flat">`                | `Badge` com `tone` semântico (alta = `danger`, queda = `success`, estável = `neutral`) | `web/src/pages/ProductsPage.tsx`                                                                                                   |
+| Cartão              | `<div class="card">` / `<li class="card">`         | `Card surface="solid" padding="sm"` (mantém `.card.ok` verde)                          | `web/src/pages/ScanPage.tsx`, `SuggestionsPage.tsx`                                                                                |
+| Estado vazio        | `<p class="muted">`                                | `EmptyState` com título e descrição                                                    | `ProductsPage.tsx`, `ReceiptsPage.tsx`, `SuggestionsPage.tsx`                                                                      |
+| Carregando          | `<p role="status">Carregando…</p>`                 | `Skeleton` (`role="status"` e `aria-busy`)                                             | `ProductsPage.tsx`, `ReceiptsPage.tsx`, `ProductPage.tsx`, `SuggestionsPage.tsx`                                                   |
+| Campo de texto      | `label` + `<input>`                                | `TextField` (rótulo, hint, erro e `aria-describedby`)                                  | `ScanPage.tsx`, `SettingsPage.tsx`, `ProductPage.tsx`                                                                              |
+| Seletor de unidade  | `fieldset.segmented` com `aria-pressed`            | `SubTabs` (tablist com foco itinerante)                                                | `web/src/pages/ProductPage.tsx`                                                                                                    |
+| Tabela de compras   | `<table>` escrita à mão                            | `DataTable` com ordenação por coluna (`aria-sort`)                                     | `web/src/pages/ProductPage.tsx`                                                                                                    |
+| Pílula de mercado   | `<span class="muted small">`                       | `Badge tone="neutral"`                                                                 | `web/src/pages/ProductPage.tsx`                                                                                                    |
 
 O `Button` cobre todas as ações do app, `TextField` cobre os três formulários e o
 `Skeleton` cobre os quatro estados de carregamento. Nenhum teste foi desabilitado.

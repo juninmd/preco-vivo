@@ -1,6 +1,6 @@
 import type { Database } from "bun:sqlite";
+import { serveStatic } from "@hono/bun";
 import { Hono } from "hono";
-import { serveStatic } from "hono/bun";
 import { cors } from "hono/cors";
 import { UserError } from "./errors";
 import { bearerAuth } from "./http/auth";

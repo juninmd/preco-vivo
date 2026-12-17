@@ -34,11 +34,11 @@
 
 ## 📸 Telas
 
-| | |
-|:---:|:---:|
-| <img src="docs/screenshots/scan.png" width="300" alt="Tela de leitura do QR code" /><br/>**Ler nota**<br/>Escaneie o QR code ou cole a URL do cupom. | <img src="docs/screenshots/products.png" width="300" alt="Lista de produtos com variação de preço" /><br/>**Produtos**<br/>Último preço e variação desde a primeira compra. |
-| <img src="docs/screenshots/product.png" width="300" alt="Gráfico da evolução de preço de um produto" /><br/>**Gráfico do produto**<br/>Um ponto por nota, com mínimo e máximo. | <img src="docs/screenshots/product-dark.png" width="300" alt="Gráfico em modo escuro" /><br/>**Modo escuro**<br/>O mesmo gráfico com tema escuro. |
-| <img src="docs/screenshots/merge.png" width="300" alt="Sugestão para juntar o mesmo produto de mercados diferentes" /><br/>**Juntar produtos**<br/>Confirme quando nomes de mercados diferentes são o mesmo produto. | |
+|                                                                                                                                                                                                                      |                                                                                                                                                                             |
+| :------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------: | :-------------------------------------------------------------------------------------------------------------------------------------------------------------------------: |
+|                                 <img src="docs/screenshots/scan.png" width="300" alt="Tela de leitura do QR code" /><br/>**Ler nota**<br/>Escaneie o QR code ou cole a URL do cupom.                                 | <img src="docs/screenshots/products.png" width="300" alt="Lista de produtos com variação de preço" /><br/>**Produtos**<br/>Último preço e variação desde a primeira compra. |
+|                    <img src="docs/screenshots/product.png" width="300" alt="Gráfico da evolução de preço de um produto" /><br/>**Gráfico do produto**<br/>Um ponto por nota, com mínimo e máximo.                    |              <img src="docs/screenshots/product-dark.png" width="300" alt="Gráfico em modo escuro" /><br/>**Modo escuro**<br/>O mesmo gráfico com tema escuro.              |
+| <img src="docs/screenshots/merge.png" width="300" alt="Sugestão para juntar o mesmo produto de mercados diferentes" /><br/>**Juntar produtos**<br/>Confirme quando nomes de mercados diferentes são o mesmo produto. |                                                                                                                                                                             |
 
 ## 🧠 Como funciona
 
@@ -77,16 +77,16 @@ Abra o app, vá em **Config** e cole o `API_TOKEN`. Endereço vazio significa o 
 <details>
 <summary><b>Variáveis de ambiente</b></summary>
 
-| Variável | Padrão | Para quê | Exemplo |
-|---|---|---|---|
-| `API_TOKEN` | obrigatório | Token Bearer exigido em `/api/*` (mín. 24 caracteres) | `troque-por-um-segredo-com-24-caracteres-ou-mais` |
-| `PORT` | `3000` | Porta HTTP | `8080` |
-| `DB_PATH` | `data/preco-vivo.db` | Arquivo SQLite (modo WAL) | `/data/preco-vivo.db` |
-| `CORS_ORIGINS` | `http://localhost:5173,https://localhost,capacitor://localhost` | Origens liberadas para chamar a API | `https://app.exemplo.com` |
-| `WEB_DIST` | vazio | Pasta do build do web para servir junto | `web/dist` |
-| `LLM_BASE_URL` | vazio | Gateway compatível com OpenAI (ex.: LiteLLM) para filtrar sugestões; precisa de `LLM_API_KEY` também | `https://llm.exemplo.com/v1` |
-| `LLM_API_KEY` | vazio | Chave do gateway acima | `<sua-chave>` |
-| `LLM_MODEL` | `cloud/llama-8b` | Modelo pedido ao gateway | `cloud/llama-8b` |
+| Variável       | Padrão                                                          | Para quê                                                                                             | Exemplo                                           |
+| -------------- | --------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------- | ------------------------------------------------- |
+| `API_TOKEN`    | obrigatório                                                     | Token Bearer exigido em `/api/*` (mín. 24 caracteres)                                                | `troque-por-um-segredo-com-24-caracteres-ou-mais` |
+| `PORT`         | `3000`                                                          | Porta HTTP                                                                                           | `8080`                                            |
+| `DB_PATH`      | `data/preco-vivo.db`                                            | Arquivo SQLite (modo WAL)                                                                            | `/data/preco-vivo.db`                             |
+| `CORS_ORIGINS` | `http://localhost:5173,https://localhost,capacitor://localhost` | Origens liberadas para chamar a API                                                                  | `https://app.exemplo.com`                         |
+| `WEB_DIST`     | vazio                                                           | Pasta do build do web para servir junto                                                              | `web/dist`                                        |
+| `LLM_BASE_URL` | vazio                                                           | Gateway compatível com OpenAI (ex.: LiteLLM) para filtrar sugestões; precisa de `LLM_API_KEY` também | `https://llm.exemplo.com/v1`                      |
+| `LLM_API_KEY`  | vazio                                                           | Chave do gateway acima                                                                               | `<sua-chave>`                                     |
+| `LLM_MODEL`    | `cloud/llama-8b`                                                | Modelo pedido ao gateway                                                                             | `cloud/llama-8b`                                  |
 
 </details>
 
@@ -106,8 +106,8 @@ Imagem de ~70 MB, roda como usuário não-root, tem `HEALTHCHECK` em `GET /healt
 
 Para instalar:
 
-- **Android/Chrome**: menu → *Instalar app*
-- **iOS/Safari**: Compartilhar → *Adicionar à Tela de Início*
+- **Android/Chrome**: menu → _Instalar app_
+- **iOS/Safari**: Compartilhar → _Adicionar à Tela de Início_
 
 O service worker guarda só o app. Respostas de `/api` nunca vão para o cache.
 
@@ -115,18 +115,18 @@ O service worker guarda só o app. Respostas de `/api` nunca vão para o cache.
 
 Todas as rotas `/api/*` exigem `Authorization: Bearer <API_TOKEN>`. As listas são paginadas (`limit` ≤ 100, `offset`).
 
-| Método | Rota | Descrição |
-|---|---|---|
-| `POST` | `/api/receipts` | Importa `{ "url": "<URL do QR>" }` → `201` nova · `200` já existia |
-| `GET` | `/api/receipts` | Notas importadas, da mais recente para a mais antiga |
-| `GET` | `/api/products?q=&sort=recent\|variation\|name` | Produtos com primeiro/último preço, mínimo e máximo |
-| `GET` | `/api/products/:id` | Detalhe com a série de preços e os nomes em cada cupom |
-| `PATCH` | `/api/products/:id` | Renomeia `{ "name": "…" }` |
-| `POST` | `/api/products/:id/merge` | Junta `{ "sourceIds": [..] }` neste produto |
-| `POST` | `/api/suggestions/refresh` | Gera novas sugestões de fusão |
-| `GET` | `/api/suggestions` | Sugestões pendentes |
-| `POST` | `/api/suggestions/:id/accept` · `/dismiss` | Confirma ou descarta |
-| `GET` | `/health` | Health check público |
+| Método  | Rota                                            | Descrição                                                          |
+| ------- | ----------------------------------------------- | ------------------------------------------------------------------ |
+| `POST`  | `/api/receipts`                                 | Importa `{ "url": "<URL do QR>" }` → `201` nova · `200` já existia |
+| `GET`   | `/api/receipts`                                 | Notas importadas, da mais recente para a mais antiga               |
+| `GET`   | `/api/products?q=&sort=recent\|variation\|name` | Produtos com primeiro/último preço, mínimo e máximo                |
+| `GET`   | `/api/products/:id`                             | Detalhe com a série de preços e os nomes em cada cupom             |
+| `PATCH` | `/api/products/:id`                             | Renomeia `{ "name": "…" }`                                         |
+| `POST`  | `/api/products/:id/merge`                       | Junta `{ "sourceIds": [..] }` neste produto                        |
+| `POST`  | `/api/suggestions/refresh`                      | Gera novas sugestões de fusão                                      |
+| `GET`   | `/api/suggestions`                              | Sugestões pendentes                                                |
+| `POST`  | `/api/suggestions/:id/accept` · `/dismiss`      | Confirma ou descarta                                               |
+| `GET`   | `/health`                                       | Health check público                                               |
 
 ## 🔒 Segurança e privacidade
 
@@ -148,11 +148,11 @@ bun run lint:fix    # corrige o que o Biome aponta
 
 Os workflows em `.github/workflows/` chamam os reusables de `juninmd/base-actions`:
 
-| Workflow | Quando roda | O que checa |
-|---|---|---|
-| `validate.yml` | PR e push na `main` | Varredura de segredos, `bun install --frozen-lockfile`, `bun run lint` (informativo, não reprova), `bun run test` e auditoria de dependências (reusable `reusable-validate.yml`) |
-| `security.yml` | push na `main`, semanal e manual | Varredura de segurança (reusable `reusable-security-scan.yml`) |
-| `docker.yml` | push na `main` e manual | Build e push da imagem Docker (reusable `reusable-docker-build.yml`) |
+| Workflow       | Quando roda                      | O que checa                                                                                                                                                                      |
+| -------------- | -------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `validate.yml` | PR e push na `main`              | Varredura de segredos, `bun install --frozen-lockfile`, `bun run lint` (informativo, não reprova), `bun run test` e auditoria de dependências (reusable `reusable-validate.yml`) |
+| `security.yml` | push na `main`, semanal e manual | Varredura de segurança (reusable `reusable-security-scan.yml`)                                                                                                                   |
+| `docker.yml`   | push na `main` e manual          | Build e push da imagem Docker (reusable `reusable-docker-build.yml`)                                                                                                             |
 
 O CI não roda `bun run typecheck` (o raiz não tem script `build`). Rode `bun run lint`, `bun run typecheck` e `bun run test` localmente antes de abrir PR.
 

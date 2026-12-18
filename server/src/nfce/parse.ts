@@ -150,6 +150,8 @@ export async function parseNfceHtml(html: string): Promise<ParsedReceipt> {
   if (itemCount !== items.length) throw new ParseError(`esperava ${itemCount} itens, li ${items.length}`);
   const sum = items.reduce((acc, it) => acc + it.totalCents, 0);
   if (sum !== totalCents) throw new ParseError(`soma dos itens (${sum}) difere do total (${totalCents})`);
+  if (totalCents - discountCents !== paidCents)
+    throw new ParseError(`valor a pagar (${paidCents}) difere do total menos desconto (${totalCents - discountCents})`);
 
   const cnpjAt = c.texts.findIndex((t) => /CNPJ/i.test(t));
   const cnpj = (c.texts[cnpjAt] ?? "").replace(/\D/g, "");

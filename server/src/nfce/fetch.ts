@@ -2,12 +2,13 @@ import { UserError } from "../errors";
 
 export type FetchHtml = (url: string) => Promise<string>;
 
-type Options = { timeoutMs?: number; maxBytes?: number; fetchImpl?: typeof fetch };
+type FetchImpl = (url: string, init?: RequestInit) => Promise<Response>;
+type Options = { timeoutMs?: number; maxBytes?: number; fetchImpl?: FetchImpl };
 
 export function createSefazFetcher({
   timeoutMs = 15_000,
   maxBytes = 2_000_000,
-  fetchImpl = fetch,
+  fetchImpl = fetch as FetchImpl,
 }: Options = {}): FetchHtml {
   return async (url) => {
     let res: Response;
@@ -21,7 +22,12 @@ export function createSefazFetcher({
       throw new UserError(`SEFAZ-SP não respondeu: ${(err as Error).message}`, 502);
     }
     if (!res.ok) throw new UserError(`SEFAZ-SP respondeu HTTP ${res.status}.`, 502);
-    return readCapped(res, maxBytes);
+    try {
+      return await readCapped(res, maxBytes);
+    } catch (err) {
+      if (err instanceof UserError) throw err;
+      throw new UserError(`SEFAZ-SP não respondeu: ${(err as Error).message}`, 502);
+    }
   };
 }
 

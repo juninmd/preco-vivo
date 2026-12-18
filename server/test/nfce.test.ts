@@ -1,5 +1,6 @@
 import { describe, expect, test } from "bun:test";
 import { isValidAccessKey } from "../src/nfce/access-key";
+import { createSefazFetcher } from "../src/nfce/fetch";
 import { parseBrDecimal, parseBrlToCents } from "../src/nfce/money";
 import { parseNfceHtml } from "../src/nfce/parse";
 import { parseNfceInput } from "../src/nfce/url";
@@ -45,6 +46,28 @@ describe("QR input", () => {
 });
 
 describe("SEFAZ-SP page parser", () => {
+  test("a stream error while reading the page becomes a 502, not an internal error", async () => {
+    const body = new ReadableStream({
+      start(controller) {
+        controller.enqueue(new TextEncoder().encode("partial"));
+        controller.error(new Error("connection reset"));
+      },
+    });
+    const fetcher = createSefazFetcher({
+      fetchImpl: async () => new Response(body, { status: 200, headers: { "Content-Type": "text/html" } }),
+    });
+    await expect(fetcher("https://www.nfce.fazenda.sp.gov.br/qrcode?p=x")).rejects.toMatchObject({ status: 502 });
+  });
+  test("oversized SEFAZ responses are still rejected as a 502", async () => {
+    const fetcher = createSefazFetcher({
+      maxBytes: 4,
+      fetchImpl: async () => new Response("<html>too long</html>", { status: 200 }),
+    });
+    await expect(fetcher("https://www.nfce.fazenda.sp.gov.br/qrcode?p=x")).rejects.toMatchObject({
+      status: 502,
+      message: "Resposta da SEFAZ grande demais.",
+    });
+  });
   test("reads store, date, totals and every item price", async () => {
     const r = await parseNfceHtml(buildNfceHtml());
     expect(r.accessKey).toBe(makeKey());
@@ -91,6 +114,12 @@ describe("SEFAZ-SP page parser", () => {
   });
   test("without discount rows, a paid amount that misses the item sum is still rejected", async () => {
     await expect(parseNfceHtml(buildNfceHtml({ noDiscountRows: true, paid: "99,00" }))).rejects.toThrow(/soma/);
+  });
+  test("paid amount inconsistent with total minus discount is rejected", async () => {
+    // total 102,68 - discount 2,68 = 100,00, not 99,00
+    await expect(parseNfceHtml(buildNfceHtml({ total: "102,68", discount: "2,68", paid: "99,00" }))).rejects.toThrow(
+      /pagar/,
+    );
   });
   test("date without seconds is still accepted", async () => {
     const r = await parseNfceHtml(buildNfceHtml({ issued: "01/02/2026 08:15" }));

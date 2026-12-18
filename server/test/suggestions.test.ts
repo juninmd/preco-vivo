@@ -1,6 +1,6 @@
 import { describe, expect, test } from "bun:test";
 import { findCandidates, normalize, similarity, sizeOf } from "../src/suggestions/candidates";
-import { type Judge, parseVerdicts } from "../src/suggestions/judge";
+import { createLlmJudge, type Judge, parseVerdicts } from "../src/suggestions/judge";
 import { buildNfceHtml, CAFE, makeKey, qrUrl } from "./fixtures/nfce-sp";
 import { setup } from "./helpers";
 
@@ -53,6 +53,15 @@ describe("AI verdict parsing", () => {
   });
   test("non-JSON answers are an explicit error", () => {
     expect(() => parseVerdicts("desculpe", 1)).toThrow(/JSON/);
+  });
+  test("an HTML body from the AI gateway is reported as a 502, not an unhandled error", async () => {
+    const judge = createLlmJudge({
+      baseUrl: "https://llm.example.test/v1",
+      apiKey: "test-key",
+      model: "test",
+      fetchImpl: async () => new Response("<html>gateway error</html>", { status: 200 }),
+    });
+    await expect(judge([{ a: 1, b: 2, nameA: "A", nameB: "B", score: 0.9 }])).rejects.toMatchObject({ status: 502 });
   });
 });
 

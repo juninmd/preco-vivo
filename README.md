@@ -138,7 +138,7 @@ Todas as rotas `/api/*` exigem `Authorization: Bearer <API_TOKEN>`. As listas s�
 ## 🧪 Qualidade
 
 ```bash
-bun run test        # 40 testes: parser, SSRF, idempotência, concorrência, fusão, linhas de preço
+bun run test        # 50 testes: parser, SSRF, idempotência, concorrência, fusão, linhas de preço
 bun run typecheck   # tsc do servidor + build do web
 bun run lint        # Biome (lint + format)
 bun run lint:fix    # corrige o que o Biome aponta

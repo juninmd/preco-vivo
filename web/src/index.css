@@ -93,9 +93,9 @@ a {
   padding: 8px;
 }
 
-button,
-input,
-select {
+button:not([class^="sn-"]),
+input:not([class^="sn-"]),
+select:not([class^="sn-"]) {
   font: inherit;
   min-height: 44px;
   border-radius: 10px;
@@ -104,11 +104,11 @@ select {
   background: var(--surface);
   color: var(--text);
 }
-button {
+button:not([class^="sn-"]) {
   cursor: pointer;
   font-weight: 600;
 }
-button:disabled {
+button:not([class^="sn-"]):disabled {
   opacity: 0.55;
   cursor: default;
 }

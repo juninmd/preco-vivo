@@ -7,7 +7,7 @@
 **Escaneie o QR code da nota do supermercado e veja o preço de cada produto evoluir ao longo do tempo.**
 
 [![Bun](https://img.shields.io/badge/Bun-1.3-000?logo=bun&logoColor=fff)](https://bun.sh)
-[![Hono](https://img.shields.io/badge/Hono-4-E36002?logo=hono&logoColor=fff)](https://hono.dev)
+[![Hono](https://img.shields.io/badge/Hono-5-E36002?logo=hono&logoColor=fff)](https://hono.dev)
 [![React](https://img.shields.io/badge/React-19-61DAFB?logo=react&logoColor=000)](https://react.dev)
 [![Vite](https://img.shields.io/badge/Vite-8-646CFF?logo=vite&logoColor=fff)](https://vite.dev)
 [![Build](https://img.shields.io/github/actions/workflow/status/juninmd/preco-vivo/validate.yml?branch=main&label=build)](https://github.com/juninmd/preco-vivo/actions/workflows/validate.yml)
@@ -27,7 +27,7 @@
 - 📈 **Linha de preço por produto**, com mínimo, máximo e variação desde a primeira compra. Um ponto por nota, e unidades diferentes (unidade × caixa) nunca se misturam.
 - 🔎 **Ranking de "maior aumento"** para ver onde a inflação da sua cesta está batendo.
 - 🧩 **Junta o mesmo produto entre mercados** (`CAFE 3 COR VAC 500G` ≈ `CAFE 3 CORAC 500 GR`): sugestão automática que você confirma, com IA opcional para filtrar os pares.
-- 🔁 **Idempotente**: escanear a mesma nota de novo não duplica nada.
+- 🔁 **Idempotente**: escanear a mesma nota de novo não duplica nada; scans simultâneos da mesma nota consultam a SEFAZ uma única vez.
 - 📱 **PWA instalável**, com modo escuro e leitor de QR que funciona offline (wasm local).
 
 > Homologado contra a SEFAZ-SP real com **14 notas de 2020 a 2026**: supermercados, atacarejo, postos, papelaria e fast-food, nos formatos de QR v2 e v3.
@@ -176,7 +176,7 @@ O CI não roda `bun run typecheck` (o raiz não tem script `build`). Rode `bun r
 ```
 server/   Bun + Hono + bun:sqlite: nfce/ (url, fetch, parse), receipts/, products/, suggestions/
 web/      Vite + React PWA: pages/, components/ (QrScanner, PriceChart), public/ (manifest, sw.js)
-docs/     screenshots
+docs/     screenshots, sonido-migration, evidence
 ```
 
 ## 📄 Licença

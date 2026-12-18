@@ -23,6 +23,10 @@ export function QrScanner({ onResult }: Props) {
     let stopped = false;
     const detector = new BarcodeDetector({ formats: ["qr_code"] });
 
+    const stopTracks = (s: MediaStream | null) => {
+      for (const t of s?.getTracks() ?? []) t.stop();
+    };
+
     const tick = async () => {
       const video = videoRef.current;
       if (stopped || !video) return;
@@ -35,14 +39,12 @@ export function QrScanner({ onResult }: Props) {
           }
         }
       } catch (e) {
+        stopTracks(stream);
+        if (videoRef.current) videoRef.current.srcObject = null;
         setError(`Falha ao ler QR: ${(e as Error).message}`);
         return;
       }
       timer = window.setTimeout(tick, 250);
-    };
-
-    const stopTracks = (s: MediaStream | null) => {
-      for (const t of s?.getTracks() ?? []) t.stop();
     };
 
     const start = async () => {
@@ -55,7 +57,10 @@ export function QrScanner({ onResult }: Props) {
       await video.play();
       await tick();
     };
-    start().catch((e: Error) => setError(`Câmera indisponível: ${e.message}. Cole a URL abaixo.`));
+    start().catch((e: Error) => {
+      stopTracks(stream);
+      setError(`Câmera indisponível: ${e.message}. Cole a URL abaixo.`);
+    });
 
     return () => {
       stopped = true;

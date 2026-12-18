@@ -69,13 +69,13 @@
   flex-wrap: wrap;
 }
 
-table {
+table:not([class^="sn-"]) {
   width: 100%;
   border-collapse: collapse;
   font-variant-numeric: tabular-nums;
 }
-th,
-td {
+th:not([class^="sn-"]),
+td:not([class^="sn-"]) {
   text-align: left;
   padding: 8px 4px;
   border-bottom: 1px solid var(--border);

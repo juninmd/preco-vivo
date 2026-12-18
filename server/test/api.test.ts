@@ -58,10 +58,11 @@ describe("importing receipts", () => {
     expect(fetched).toHaveLength(1);
   });
 
-  test("two concurrent scans of the same receipt store it once", async () => {
-    const { call, db } = twoWeeksOfShopping();
+  test("two concurrent scans of the same receipt fetch SEFAZ once and store it once", async () => {
+    const { call, db, fetched } = twoWeeksOfShopping();
     const results = await Promise.all([1, 2].map(() => call("POST", "/api/receipts", { url: qrUrl(KEY1) })));
     expect(results.map((r) => r.body.created).sort()).toEqual([false, true]);
+    expect(fetched).toHaveLength(1);
     expect(db.query("SELECT COUNT(*) AS n FROM receipt_items").get()).toEqual({ n: 3 });
   });
 

@@ -36,7 +36,7 @@ function useHash() {
 
 function Page({ hash }: { hash: string }) {
   const product = /^#\/products\/(\d+)$/.exec(hash);
-  if (product) return <ProductPage id={Number(product[1])} />;
+  if (product) return <ProductPage key={product[1]} id={Number(product[1])} />;
   switch (hash) {
     case "#/products":
       return <ProductsPage />;

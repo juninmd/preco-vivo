@@ -43,9 +43,15 @@ const KEY = "preco-vivo:settings";
 export function loadSettings(): Settings {
   try {
     const raw = localStorage.getItem(KEY);
-    if (raw) return JSON.parse(raw) as Settings;
+    if (raw) {
+      const parsed: unknown = JSON.parse(raw);
+      if (parsed && typeof parsed === "object") {
+        const { baseUrl, token } = parsed as Partial<Settings>;
+        if (typeof baseUrl === "string" && typeof token === "string") return { baseUrl, token };
+      }
+    }
   } catch {
-    // storage blocked: fall through to same-origin defaults
+    // storage blocked or corrupt: fall through to same-origin defaults
   }
   return { baseUrl: "", token: "" };
 }

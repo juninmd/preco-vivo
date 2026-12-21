@@ -60,7 +60,7 @@ flowchart LR
 
 ## 📋 Requisitos
 
-- [Bun](https://bun.sh) 1.3 (o `Dockerfile` usa `oven/bun:1.3.13`). Não há Node nem npm no fluxo.
+- [Bun](https://bun.sh) 1.4 (o `Dockerfile` usa `oven/bun:1.4.4`). Não há Node nem npm no fluxo.
 - Docker, só se for usar a imagem.
 
 ## 🚀 Começando
@@ -148,11 +148,13 @@ bun run lint:fix    # corrige o que o Biome aponta
 
 Os workflows em `.github/workflows/` chamam os reusables de `juninmd/base-actions`:
 
-| Workflow       | Quando roda                      | O que checa                                                                                                                                                                      |
-| -------------- | -------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `validate.yml` | PR e push na `main`              | Varredura de segredos, `bun install --frozen-lockfile`, `bun run lint` (informativo, não reprova), `bun run test` e auditoria de dependências (reusable `reusable-validate.yml`) |
-| `security.yml` | push na `main`, semanal e manual | Varredura de segurança (reusable `reusable-security-scan.yml`)                                                                                                                   |
-| `docker.yml`   | push na `main` e manual          | Build e push da imagem Docker (reusable `reusable-docker-build.yml`)                                                                                                             |
+| Workflow            | Quando roda                   | O que checa                                                                                                                                                                      |
+| ------------------- | ----------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `validate.yml`      | PR e push na `main`           | Varredura de segredos, `bun install --frozen-lockfile`, `bun run lint` (informativo, não reprova), `bun run test` e auditoria de dependências (reusable `reusable-validate.yml`) |
+| `security.yml`      | push na `main` e manual       | Varredura de segurança (reusable `reusable-security-scan.yml`)                                                                                                                   |
+| `sast.yml`          | push na `main` e manual       | SAST do filesystem (reusable `reusable-sast.yml`)                                                                                                                                |
+| `comments-scan.yml` | issues, PRs, reviews e manual | Varredura de segredos em issues, PRs e comentários (reusable `reusable-comments-scan.yml`)                                                                                       |
+| `docker.yml`        | push na `main` e manual       | Build e push da imagem Docker (reusable `reusable-docker-build.yml`)                                                                                                             |
 
 O CI não roda `bun run typecheck` (o raiz não tem script `build`). Rode `bun run lint`, `bun run typecheck` e `bun run test` localmente antes de abrir PR.
 

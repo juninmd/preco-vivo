@@ -61,6 +61,12 @@ describe("AI verdict parsing", () => {
     expect(v.size + fenced.size).toBe(2);
     expect(fenced.get(0)?.same).toBe(false);
   });
+  test("a long brace-heavy preamble or an example object does not hide the answer", () => {
+    const answer = '{"results":[{"i":0,"same":true}]}';
+    expect(parseVerdicts(`${"x {".repeat(60)}${answer}`, 1).get(0)?.same).toBe(true);
+    const example = `Exemplo {"results":"<lista>"} e {"meta":{"a":{"b":{}}}}\n${answer}`;
+    expect(parseVerdicts(example, 1).get(0)?.same).toBe(true);
+  });
   test("valid JSON without results keeps the format error; broken JSON keeps the invalid error", () => {
     expect(() => parseVerdicts('{"ok":true}', 1)).toThrow(/formato inesperado/);
     expect(() => parseVerdicts('{"results":[', 1)).toThrow(/JSON/);

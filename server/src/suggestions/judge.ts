@@ -78,21 +78,22 @@ function closingBrace(text: string, start: number): number {
 function findResultsObject(content: string): { found: boolean; parsed: unknown } {
   let found = false;
   let first: unknown;
-  for (
-    let start = content.indexOf("{"), tries = 0;
-    start >= 0 && tries < 50;
-    start = content.indexOf("{", start + 1), tries++
-  ) {
+  // Teto de tentativas: a resposta tem no máximo max_tokens, então 200 varreduras bastam.
+  for (let start = content.indexOf("{"), tries = 0; start >= 0 && tries < 200; tries++) {
     const end = closingBrace(content, start);
-    if (end < 0) continue;
-    found = true;
-    try {
-      const parsed: unknown = JSON.parse(content.slice(start, end + 1));
-      if (parsed && typeof parsed === "object" && "results" in parsed) return { found, parsed };
-      first ??= parsed;
-    } catch {
-      // segue para o próximo "{"
+    let next = start + 1;
+    if (end >= 0) {
+      found = true;
+      try {
+        const parsed: unknown = JSON.parse(content.slice(start, end + 1));
+        if (Array.isArray((parsed as { results?: unknown } | null)?.results)) return { found, parsed };
+        first ??= parsed;
+        next = end + 1; // as chaves de dentro de um objeto já lido não abrem outro
+      } catch {
+        // segue para o próximo "{"
+      }
     }
+    start = content.indexOf("{", next);
   }
   return { found, parsed: first };
 }

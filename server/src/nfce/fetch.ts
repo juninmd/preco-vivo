@@ -44,7 +44,17 @@ async function readCapped(res: Response, maxBytes: number): Promise<string> {
   return html + decoder.decode();
 }
 
+/**
+ * `charset="ISO-8859-1"` (com aspas) e rótulos como `latin1` ou `cp1252` caíam em
+ * UTF-8 e "São" virava "S\uFFFDo". O TextDecoder conhece todos os rótulos WHATWG;
+ * rótulo desconhecido continua em UTF-8.
+ */
 function charsetOf(contentType: string | null): string {
-  const charset = /charset=([\w-]+)/i.exec(contentType ?? "")?.[1]?.toLowerCase();
-  return charset === "iso-8859-1" || charset === "windows-1252" ? "windows-1252" : "utf-8";
+  const label = /charset\s*=\s*["']?([\w.:-]+)/i.exec(contentType ?? "")?.[1];
+  if (!label) return "utf-8";
+  try {
+    return new TextDecoder(label).encoding;
+  } catch {
+    return "utf-8";
+  }
 }

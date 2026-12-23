@@ -51,6 +51,26 @@ describe("AI verdict parsing", () => {
     );
     expect([...v.keys()]).toEqual([0]);
   });
+  test("braces in the prose around the JSON do not break parsing", () => {
+    const v = parseVerdicts(
+      'Resultado: {"results":[{"i":0,"same":true,"reason":"mesmo {produto}"}]}\nObs.: pares {0} conferidos',
+      1,
+    );
+    expect(v.get(0)).toEqual({ same: true, reason: "mesmo {produto}" });
+    const fenced = parseVerdicts('Nota {rascunho}\n```json\n{"results":[{"i":0,"same":false}]}\n```', 1);
+    expect(v.size + fenced.size).toBe(2);
+    expect(fenced.get(0)?.same).toBe(false);
+  });
+  test("a long brace-heavy preamble or an example object does not hide the answer", () => {
+    const answer = '{"results":[{"i":0,"same":true}]}';
+    expect(parseVerdicts(`${"x {".repeat(60)}${answer}`, 1).get(0)?.same).toBe(true);
+    const example = `Exemplo {"results":"<lista>"} e {"meta":{"a":{"b":{}}}}\n${answer}`;
+    expect(parseVerdicts(example, 1).get(0)?.same).toBe(true);
+  });
+  test("valid JSON without results keeps the format error; broken JSON keeps the invalid error", () => {
+    expect(() => parseVerdicts('{"ok":true}', 1)).toThrow(/formato inesperado/);
+    expect(() => parseVerdicts('{"results":[', 1)).toThrow(/JSON/);
+  });
   test("non-JSON answers are an explicit error", () => {
     expect(() => parseVerdicts("desculpe", 1)).toThrow(/JSON/);
   });

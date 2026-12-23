@@ -57,16 +57,52 @@ export function createLlmJudge({
   };
 }
 
-export function parseVerdicts(content: string, count: number): Map<number, Verdict> {
-  const json = /\{[\s\S]*\}/.exec(content)?.[0];
-  if (!json) throw new UserError("IA não devolveu JSON.", 502);
-  let parsed: unknown;
-  try {
-    parsed = JSON.parse(json);
-  } catch {
-    throw new UserError("IA devolveu JSON inválido.", 502);
+/** Fim do objeto que abre em `start` (chaves dentro de strings não contam), ou -1. */
+function closingBrace(text: string, start: number): number {
+  let depth = 0;
+  for (let i = start; i < text.length; i++) {
+    const ch = text[i];
+    if (ch === '"') {
+      for (i++; i < text.length && text[i] !== '"'; i++) if (text[i] === "\\") i++;
+    } else if (ch === "{") depth++;
+    else if (ch === "}" && --depth === 0) return i;
   }
-  const results = (parsed as { results?: unknown }).results;
+  return -1;
+}
+
+/**
+ * O primeiro objeto JSON da resposta que tenha `results`. Um regex guloso
+ * `\{[\s\S]*\}` juntava o JSON com chaves do texto em volta ("pares {0}") e
+ * a atualização inteira falhava com 502.
+ */
+function findResultsObject(content: string): { found: boolean; parsed: unknown } {
+  let found = false;
+  let first: unknown;
+  // Teto de tentativas: a resposta tem no máximo max_tokens, então 200 varreduras bastam.
+  for (let start = content.indexOf("{"), tries = 0; start >= 0 && tries < 200; tries++) {
+    const end = closingBrace(content, start);
+    let next = start + 1;
+    if (end >= 0) {
+      found = true;
+      try {
+        const parsed: unknown = JSON.parse(content.slice(start, end + 1));
+        if (Array.isArray((parsed as { results?: unknown } | null)?.results)) return { found, parsed };
+        first ??= parsed;
+        next = end + 1; // as chaves de dentro de um objeto já lido não abrem outro
+      } catch {
+        // segue para o próximo "{"
+      }
+    }
+    start = content.indexOf("{", next);
+  }
+  return { found, parsed: first };
+}
+
+export function parseVerdicts(content: string, count: number): Map<number, Verdict> {
+  const { found, parsed } = findResultsObject(content);
+  if (!found) throw new UserError("IA não devolveu JSON.", 502);
+  if (parsed === undefined) throw new UserError("IA devolveu JSON inválido.", 502);
+  const results = (parsed as { results?: unknown } | null)?.results;
   if (!Array.isArray(results)) throw new UserError("IA devolveu formato inesperado.", 502);
 
   const out = new Map<number, Verdict>();

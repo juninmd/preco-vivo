@@ -58,6 +58,28 @@ describe("SEFAZ-SP page parser", () => {
     });
     await expect(fetcher("https://www.nfce.fazenda.sp.gov.br/qrcode?p=x")).rejects.toMatchObject({ status: 502 });
   });
+  test("Latin-1 pages decode for every common charset spelling", async () => {
+    const latin1 = new Uint8Array([0x53, 0xe3, 0x6f, 0x20, 0x50, 0x61, 0x75, 0x6c, 0x6f]); // "São Paulo"
+    for (const ct of [
+      "text/html; charset=ISO-8859-1",
+      'text/html; charset="ISO-8859-1"',
+      "text/html;charset=latin1",
+      "text/html; charset = windows-1252",
+    ]) {
+      const fetcher = createSefazFetcher({
+        fetchImpl: async () => new Response(latin1, { status: 200, headers: { "Content-Type": ct } }),
+      });
+      expect(await fetcher("https://www.nfce.fazenda.sp.gov.br/qrcode?p=x")).toBe("São Paulo");
+    }
+  });
+  test("UTF-8 and unknown charsets keep UTF-8", async () => {
+    for (const ct of ["text/html; charset=utf-8", "text/html; charset=bogus-9", "text/html"]) {
+      const fetcher = createSefazFetcher({
+        fetchImpl: async () => new Response("São Paulo", { status: 200, headers: { "Content-Type": ct } }),
+      });
+      expect(await fetcher("https://www.nfce.fazenda.sp.gov.br/qrcode?p=x")).toBe("São Paulo");
+    }
+  });
   test("oversized SEFAZ responses are still rejected as a 502", async () => {
     const fetcher = createSefazFetcher({
       maxBytes: 4,

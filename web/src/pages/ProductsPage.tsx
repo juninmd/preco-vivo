@@ -4,9 +4,12 @@ import { api, type ProductSort, type ProductStats } from "../api";
 import { day, money, percent, variation } from "../format";
 import { useAsync } from "../useAsync";
 
-const SORTS: { value: ProductSort; label: string }[] = [
+type ProductSortFilter = ProductSort | "deals";
+
+const SORTS: { value: ProductSortFilter; label: string }[] = [
   { value: "recent", label: "Compra mais recente" },
   { value: "variation", label: "Maior aumento" },
+  { value: "deals", label: "Oportunidades (vs. máximo)" },
   { value: "name", label: "Nome" },
 ];
 
@@ -22,7 +25,7 @@ export function ProductsPage() {
     const t = setTimeout(() => setQuery(q.trim()), SEARCH_DEBOUNCE_MS);
     return () => clearTimeout(t);
   }, [q]);
-  const [sort, setSort] = useState<ProductSort>("recent");
+  const [sort, setSort] = useState<ProductSortFilter>("recent");
   const [extra, setExtra] = useState<ProductStats[]>([]);
   const [more, setMore] = useState(true);
   const [loadingMore, setLoadingMore] = useState(false);
@@ -36,7 +39,7 @@ export function ProductsPage() {
       setLoadingMore(false);
       setMoreError(null);
       setExtra([]);
-      const r = await api.products(query, sort, 0);
+      const r = await api.products(query, sort as ProductSort, 0);
       setMore(r.items.length === 30);
       return r.items;
     }, [query, sort]),
@@ -50,7 +53,7 @@ export function ProductsPage() {
     setLoadingMore(true);
     setMoreError(null);
     try {
-      const r = await api.products(query, sort, items.length);
+      const r = await api.products(query, sort as ProductSort, items.length);
       if (gen !== generation.current) return;
       const seen = new Set(items.map((i) => i.id));
       setExtra((e) => [...e, ...r.items.filter((i) => !seen.has(i.id))]);
@@ -74,10 +77,13 @@ export function ProductsPage() {
           label="Ordenar por"
           hideLabel
           value={sort}
-          onChange={(value) => setSort(value as ProductSort)}
+          onChange={(value) => setSort(value as ProductSortFilter)}
           options={SORTS}
         />
       </div>
+      {sort === "deals" && (
+        <p className="muted small">Do maior desconto em relação ao maior preço já pago para o menor.</p>
+      )}
 
       {first.error && (
         <p role="alert" className="error">
@@ -110,6 +116,7 @@ export function ProductsPage() {
                     {money(p.lastCents)}
                     <span className="muted small">/{p.unit}</span>
                   </span>
+                  {p.purchases > 1 && p.lastCents <= p.minCents && <Badge tone="success">Menor preço</Badge>}
                   {p.purchases > 1 && <Badge tone={trendTone(v)}>{percent(v)}</Badge>}
                 </span>
               </a>

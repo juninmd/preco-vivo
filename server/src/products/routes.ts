@@ -1,20 +1,36 @@
 import type { Database } from "bun:sqlite";
-import { Hono } from "hono";
+import { type Context, Hono } from "hono";
 import { UserError } from "../errors";
 import { idParam, jsonBody, page } from "../http/params";
+import { MAX_EXPORT_ROWS, productsCsv } from "./csv";
 import { createProductRepo, type ProductSort } from "./repo";
 
 const SORTS: ProductSort[] = ["recent", "variation", "name"];
+
+const readSort = (c: Context): ProductSort => {
+  const sort = (c.req.query("sort") ?? "recent") as ProductSort;
+  if (!SORTS.includes(sort)) throw new UserError(`sort deve ser ${SORTS.join("|")}.`);
+  return sort;
+};
+const readQuery = (c: Context) => c.req.query("q")?.trim().slice(0, 100) || undefined;
 
 export function productRoutes(db: Database) {
   const repo = createProductRepo(db);
   return new Hono()
     .get("/", (c) => {
       const { limit, offset } = page(c);
-      const sort = (c.req.query("sort") ?? "recent") as ProductSort;
-      if (!SORTS.includes(sort)) throw new UserError(`sort deve ser ${SORTS.join("|")}.`);
-      const q = c.req.query("q")?.trim().slice(0, 100) || undefined;
-      return c.json({ items: repo.list(q, sort, limit, offset) });
+      return c.json({ items: repo.list(readQuery(c), readSort(c), limit, offset) });
+    })
+    .get("/export.csv", (c) => {
+      const rows = repo.list(readQuery(c), readSort(c), MAX_EXPORT_ROWS + 1, 0);
+      if (rows.length > MAX_EXPORT_ROWS) {
+        throw new UserError(`Exportação limitada a ${MAX_EXPORT_ROWS} produtos; use o filtro q para reduzir.`, 413);
+      }
+      return c.body(productsCsv(rows), 200, {
+        "Content-Type": "text/csv; charset=utf-8",
+        "Content-Disposition": 'attachment; filename="preco-vivo-produtos.csv"',
+        "X-Content-Type-Options": "nosniff",
+      });
     })
     .get("/:id", (c) => c.json(repo.detail(idParam(c))))
     .patch("/:id", async (c) => {

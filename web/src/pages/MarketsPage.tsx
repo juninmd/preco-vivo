@@ -2,10 +2,12 @@ import { Badge, EmptyState, PageHeader, Skeleton } from "@juninmd/sonido";
 import { useCallback } from "react";
 import { api } from "../api";
 import { money, percent } from "../format";
+import { readSplit } from "../market-split";
 import { useAsync } from "../useAsync";
 
 export function MarketsPage() {
   const { data, error, loading } = useAsync(useCallback(() => api.markets(), []));
+  const split = readSplit(data);
 
   return (
     <section>
@@ -52,6 +54,48 @@ export function MarketsPage() {
               </li>
             ))}
           </ol>
+          {split && split.items.length > 0 && (
+            <section aria-labelledby="split-title">
+              <h2 id="split-title">Cesta otimizada</h2>
+              <p className="muted small">Comprando cada produto no mercado mais barato, sem trocar de unidade.</p>
+              <p className="card">
+                Total no menor preço de cada item: <strong>{money(split.totalCents)}</strong>
+                {split.bestSingleCents !== null && split.bestSingleStore !== null && (
+                  <>
+                    {" "}
+                    · melhor mercado único: <strong>{money(split.bestSingleCents)}</strong> ({split.bestSingleStore})
+                    {split.savingsCents !== null && split.savingsCents > 0
+                      ? ` · economia de ${money(split.savingsCents)}`
+                      : " · sem economia para dividir"}
+                  </>
+                )}
+              </p>
+              {split.bestSingleCents === null && (
+                <p className="muted small">
+                  Nenhum mercado tem todos os itens da cesta; dividir cobre a lista inteira.
+                </p>
+              )}
+              <ul className="list">
+                {split.items.map((item) => {
+                  const saving = item.highCents - item.priceCents;
+                  return (
+                    <li key={`${item.productId}-${item.unit}`} className="row">
+                      <span className="grow">
+                        <span className="name">{item.name}</span>
+                        <span className="muted small">
+                          Melhor em {item.storeName} · {item.unit} · até {money(item.highCents)} em outro mercado
+                        </span>
+                      </span>
+                      <span className="price">
+                        <span>{money(item.priceCents)}</span>
+                        {saving > 0 && <Badge tone="success">economia {money(saving)}</Badge>}
+                      </span>
+                    </li>
+                  );
+                })}
+              </ul>
+            </section>
+          )}
         </>
       )}
     </section>

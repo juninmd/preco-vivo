@@ -5,7 +5,7 @@ import { idParam, jsonBody, page } from "../http/params";
 import { MAX_EXPORT_ROWS, productsCsv } from "./csv";
 import { createProductRepo, type ProductSort } from "./repo";
 
-const SORTS: ProductSort[] = ["recent", "variation", "name"];
+const SORTS: ProductSort[] = ["recent", "variation", "name", "deals"];
 
 const readSort = (c: Context): ProductSort => {
   const sort = (c.req.query("sort") ?? "recent") as ProductSort;

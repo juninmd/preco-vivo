@@ -28,6 +28,7 @@
 - 🔎 **Ranking de "maior aumento"** para ver onde a inflação da sua cesta está batendo.
 - 🧩 **Junta o mesmo produto entre mercados** (`CAFE 3 COR VAC 500G` ≈ `CAFE 3 CORAC 500 GR`): sugestão automática que você confirma, com IA opcional para filtrar os pares.
 - 🔁 **Idempotente**: escanear a mesma nota de novo não duplica nada; scans simultâneos da mesma nota consultam a SEFAZ uma única vez.
+- 🧾 **Nota por dentro**: toque numa nota para conferir itens, desconto e total, e exclua a que foi importada por engano.
 - 📱 **PWA instalável**, com modo escuro e leitor de QR que funciona offline (wasm local).
 
 > Homologado contra a SEFAZ-SP real com **14 notas de 2020 a 2026**: supermercados, atacarejo, postos, papelaria e fast-food, nos formatos de QR v2 e v3.
@@ -115,18 +116,20 @@ O service worker guarda só o app. Respostas de `/api` nunca vão para o cache.
 
 Todas as rotas `/api/*` exigem `Authorization: Bearer <API_TOKEN>`. As listas são paginadas (`limit` ≤ 100, `offset`).
 
-| Método  | Rota                                            | Descrição                                                          |
-| ------- | ----------------------------------------------- | ------------------------------------------------------------------ |
-| `POST`  | `/api/receipts`                                 | Importa `{ "url": "<URL do QR>" }` → `201` nova · `200` já existia |
-| `GET`   | `/api/receipts`                                 | Notas importadas, da mais recente para a mais antiga               |
-| `GET`   | `/api/products?q=&sort=recent\|variation\|name` | Produtos com primeiro/último preço, mínimo e máximo                |
-| `GET`   | `/api/products/:id`                             | Detalhe com a série de preços e os nomes em cada cupom             |
-| `PATCH` | `/api/products/:id`                             | Renomeia `{ "name": "…" }`                                         |
-| `POST`  | `/api/products/:id/merge`                       | Junta `{ "sourceIds": [..] }` neste produto                        |
-| `POST`  | `/api/suggestions/refresh`                      | Gera novas sugestões de fusão                                      |
-| `GET`   | `/api/suggestions`                              | Sugestões pendentes                                                |
-| `POST`  | `/api/suggestions/:id/accept` · `/dismiss`      | Confirma ou descarta                                               |
-| `GET`   | `/health`                                       | Health check público                                               |
+| Método   | Rota                                            | Descrição                                                          |
+| -------- | ----------------------------------------------- | ------------------------------------------------------------------ |
+| `POST`   | `/api/receipts`                                 | Importa `{ "url": "<URL do QR>" }` → `201` nova · `200` já existia |
+| `GET`    | `/api/receipts`                                 | Notas importadas, da mais recente para a mais antiga               |
+| `GET`    | `/api/receipts/:id`                             | Uma nota com itens, desconto e valor pago                          |
+| `DELETE` | `/api/receipts/:id`                             | Exclui a nota e os produtos que só existiam nela → `204`           |
+| `GET`    | `/api/products?q=&sort=recent\|variation\|name` | Produtos com primeiro/último preço, mínimo e máximo                |
+| `GET`    | `/api/products/:id`                             | Detalhe com a série de preços e os nomes em cada cupom             |
+| `PATCH`  | `/api/products/:id`                             | Renomeia `{ "name": "…" }`                                         |
+| `POST`   | `/api/products/:id/merge`                       | Junta `{ "sourceIds": [..] }` neste produto                        |
+| `POST`   | `/api/suggestions/refresh`                      | Gera novas sugestões de fusão                                      |
+| `GET`    | `/api/suggestions`                              | Sugestões pendentes                                                |
+| `POST`   | `/api/suggestions/:id/accept` · `/dismiss`      | Confirma ou descarta                                               |
+| `GET`    | `/health`                                       | Health check público                                               |
 
 ## 🔒 Segurança e privacidade
 
@@ -138,7 +141,7 @@ Todas as rotas `/api/*` exigem `Authorization: Bearer <API_TOKEN>`. As listas s�
 ## 🧪 Qualidade
 
 ```bash
-bun run test        # 50 testes: parser, SSRF, idempotência, concorrência, fusão, linhas de preço
+bun run test        # parser, SSRF, idempotência, concorrência, fusão, exclusão de nota, linhas de preço
 bun run typecheck   # tsc do servidor + build do web
 bun run lint        # Biome (lint + format)
 bun run lint:fix    # corrige o que o Biome aponta

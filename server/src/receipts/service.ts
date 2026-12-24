@@ -13,6 +13,8 @@ export function createReceiptService(db: Database, fetchHtml: FetchHtml) {
 
   return {
     list: repo.list,
+    get: repo.get,
+    remove: repo.remove,
     async importFromInput(input: string): Promise<ImportResult> {
       const ref = parseNfceInput(input);
       const existing = repo.findByKey(ref.accessKey);

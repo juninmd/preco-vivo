@@ -1,10 +1,12 @@
-import { Button, EmptyState, PageHeader, Skeleton } from "@juninmd/sonido";
+import { Alert, Button, EmptyState, PageHeader, Skeleton } from "@juninmd/sonido";
 import { useCallback, useRef, useState } from "react";
 import { api, type ReceiptSummary } from "../api";
-import { day, money } from "../format";
+import { day, money, plural } from "../format";
 import { useAsync } from "../useAsync";
+import { takeDeletedReceipt } from "./ReceiptPage";
 
 export function ReceiptsPage() {
+  const [deleted, setDeleted] = useState(takeDeletedReceipt);
   const [extra, setExtra] = useState<ReceiptSummary[]>([]);
   const [more, setMore] = useState(true);
   const first = useAsync(
@@ -40,6 +42,11 @@ export function ReceiptsPage() {
   return (
     <section>
       <PageHeader title="Notas" titleAs="h1" accent />
+      {deleted && (
+        <Alert tone="success" onDismiss={() => setDeleted(null)}>
+          Nota de {deleted} excluída.
+        </Alert>
+      )}
       {first.error && (
         <p role="alert" className="error">
           {first.error}
@@ -54,14 +61,16 @@ export function ReceiptsPage() {
       )}
       <ul className="list">
         {items.map((r) => (
-          <li key={r.id} className="row">
-            <span className="grow">
-              <span className="name">{r.storeName}</span>
-              <span className="muted small">
-                {day(r.issuedAt)} · {r.itemCount} itens
+          <li key={r.id}>
+            <a href={`#/receipts/${r.id}`} className="row">
+              <span className="grow">
+                <span className="name">{r.storeName}</span>
+                <span className="muted small">
+                  {day(r.issuedAt)} · {plural(r.itemCount, "item", "itens")}
+                </span>
               </span>
-            </span>
-            <span className="price">{money(r.paidCents)}</span>
+              <span className="price">{money(r.paidCents)}</span>
+            </a>
           </li>
         ))}
       </ul>

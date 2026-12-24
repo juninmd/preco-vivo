@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { ProductPage } from "./pages/ProductPage";
 import { ProductsPage } from "./pages/ProductsPage";
+import { ReceiptPage } from "./pages/ReceiptPage";
 import { ReceiptsPage } from "./pages/ReceiptsPage";
 import { ScanPage } from "./pages/ScanPage";
 import { SettingsPage } from "./pages/SettingsPage";
@@ -37,6 +38,8 @@ function useHash() {
 function Page({ hash }: { hash: string }) {
   const product = /^#\/products\/(\d+)$/.exec(hash);
   if (product) return <ProductPage key={product[1]} id={Number(product[1])} />;
+  const receipt = /^#\/receipts\/(\d+)$/.exec(hash);
+  if (receipt) return <ReceiptPage key={receipt[1]} id={Number(receipt[1])} />;
   switch (hash) {
     case "#/products":
       return <ProductsPage />;

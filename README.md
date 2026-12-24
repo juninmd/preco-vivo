@@ -121,6 +121,7 @@ Todas as rotas `/api/*` exigem `Authorization: Bearer <API_TOKEN>`. As listas s�
 | `GET`   | `/api/receipts`                                 | Notas importadas, da mais recente para a mais antiga               |
 | `GET`   | `/api/products?q=&sort=recent\|variation\|name` | Produtos com primeiro/último preço, mínimo e máximo                |
 | `GET`   | `/api/products/:id`                             | Detalhe com a série de preços e os nomes em cada cupom             |
+| `GET`   | `/api/markets/compare`                          | Ranking de mercados pela cesta de produtos em comum                |
 | `PATCH` | `/api/products/:id`                             | Renomeia `{ "name": "…" }`                                         |
 | `POST`  | `/api/products/:id/merge`                       | Junta `{ "sourceIds": [..] }` neste produto                        |
 | `POST`  | `/api/suggestions/refresh`                      | Gera novas sugestões de fusão                                      |

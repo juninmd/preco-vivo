@@ -85,6 +85,7 @@ td:not([class^="sn-"]) {
 }
 
 .chart {
+  position: relative;
   margin: 8px 0;
 }
 .chart svg {
@@ -93,6 +94,18 @@ td:not([class^="sn-"]) {
   background: var(--surface);
   border-radius: 12px;
   border: 1px solid var(--border);
+  /* Dragging sideways explores the line; dragging up or down still scrolls the page. */
+  touch-action: pan-y;
+  cursor: crosshair;
+}
+.chart input:focus-visible + svg {
+  outline: 3px solid var(--accent);
+  outline-offset: 2px;
+}
+.chart .guide {
+  stroke: var(--accent);
+  stroke-width: 1.5;
+  opacity: 0.45;
 }
 .chart .grid {
   stroke: var(--border);
@@ -112,6 +125,18 @@ td:not([class^="sn-"]) {
   fill: var(--surface);
   stroke: var(--accent);
   stroke-width: 3;
+}
+.chart .dot.current {
+  fill: var(--accent);
+  stroke: var(--surface);
+}
+.chart-reading {
+  min-height: 92px;
+  margin: 8px 4px;
+  font-variant-numeric: tabular-nums;
+}
+.chart-reading strong {
+  font-size: 1.35rem;
 }
 
 .scanner {

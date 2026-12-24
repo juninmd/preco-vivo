@@ -128,6 +128,13 @@ describe("market comparison", () => {
     expect((await call("GET", "/api/markets/compare")).body).toEqual({
       productsConsidered: 0,
       stores: [],
+      split: {
+        items: [],
+        totalCents: 0,
+        bestSingleCents: null,
+        bestSingleStore: null,
+        savingsCents: null,
+      },
     });
   });
 });

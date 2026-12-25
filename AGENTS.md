@@ -26,7 +26,6 @@ bun run lint:fix        # biome check --write .
 - `server/src/receipts/`, `products/`, `markets/`, `suggestions/`: domain modules.
 - `server/test/`: fixtures and tests (`fixtures/nfce-sp.ts`).
 - `web/src/pages/`, `web/src/components/`: UI.
-- `.github/assets/screenshots/`: README images. `docs/`: API, operations, CI.
 
 ## Configuration
 
@@ -40,6 +39,7 @@ bun run lint:fix        # biome check --write .
 
 ## Gotchas
 
+- README images live in `.github/assets/screenshots/`; long docs (API, operations, CI) in `docs/`.
 - Merging to `main` publishes the Docker image (`docker.yml`). A `feat`, `fix` or `perf` commit also creates a version tag and a GitHub release (`release.yml`).
 - `web/public/sw.js` has two slots, `BUILD` and `ASSETS`, that `web/vite-sw.ts` fills at build time. Keep both lines byte for byte or the build fails on purpose.
 - Prices are integer cents and are compared only within the same unit (`UN` against `UN`, never against a box).

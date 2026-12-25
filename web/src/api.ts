@@ -8,6 +8,23 @@ export type ReceiptSummary = {
   itemCount: number;
   paidCents: number;
 };
+export type ReceiptItem = {
+  line: number;
+  description: string;
+  productId: number;
+  productName: string;
+  qty: number;
+  unit: string;
+  unitPriceCents: number;
+  totalCents: number;
+};
+export type ReceiptDetail = ReceiptSummary & {
+  storeAddress: string;
+  totalCents: number;
+  discountCents: number;
+  exclusiveProducts: number;
+  items: ReceiptItem[];
+};
 export type ProductStats = {
   id: number;
   name: string;
@@ -109,6 +126,8 @@ export const api = {
     request<{ receipt: ReceiptSummary; created: boolean }>("POST", "/api/receipts", { url }),
   receipts: (offset: number) =>
     request<{ items: ReceiptSummary[] }>("GET", `/api/receipts?${qs({ limit: 30, offset })}`),
+  receipt: (id: number) => request<ReceiptDetail>("GET", `/api/receipts/${id}`),
+  deleteReceipt: (id: number) => request<void>("DELETE", `/api/receipts/${id}`),
   products: (q: string, sort: ProductSort, offset: number) =>
     request<{ items: ProductStats[] }>("GET", `/api/products?${qs({ q, sort, limit: 30, offset })}`),
   product: (id: number) => request<ProductDetail>("GET", `/api/products/${id}`),

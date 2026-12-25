@@ -1,6 +1,6 @@
 import { Hono } from "hono";
 import { UserError } from "../errors";
-import { jsonBody, page } from "../http/params";
+import { idParam, jsonBody, page } from "../http/params";
 import type { createReceiptService } from "./service";
 
 export function receiptRoutes(service: ReturnType<typeof createReceiptService>) {
@@ -8,6 +8,11 @@ export function receiptRoutes(service: ReturnType<typeof createReceiptService>) 
     .get("/", (c) => {
       const { limit, offset } = page(c);
       return c.json({ items: service.list(limit, offset) });
+    })
+    .get("/:id", (c) => c.json(service.get(idParam(c))))
+    .delete("/:id", (c) => {
+      service.remove(idParam(c));
+      return c.body(null, 204);
     })
     .post("/", async (c) => {
       const { url } = await jsonBody(c);

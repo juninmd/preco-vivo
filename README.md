@@ -15,7 +15,18 @@
 
 <br/>
 
-<img src=".github/assets/screenshots/home.png" width="260" alt="Tela Produtos com três itens de cupom de exemplo e a variação de preço do café" />
+[Telas](#-telas) · [Começando](#-começando) · [Docker](#-docker) · [API](#-api) · [Documentação](#-documentação)
+
+<br/>
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset=".github/assets/screenshots/products-dark.png" />
+  <img src=".github/assets/screenshots/products.png" width="250" alt="Lista de produtos com o último preço e a variação desde a primeira compra" />
+</picture>
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset=".github/assets/screenshots/product-dark.png" />
+  <img src=".github/assets/screenshots/product.png" width="250" alt="Gráfico do café em 28 compras, de R$ 18,69 a R$ 28,68" />
+</picture>
 
 </div>
 
@@ -25,7 +36,10 @@
 
 - 📷 **Lê o QR code da NFC-e** pela câmera, ou pela URL colada, e importa todos os itens do cupom.
 - 📈 **Linha de preço por produto**, com mínimo, máximo e variação desde a primeira compra. Um ponto por nota, e unidades diferentes (unidade × caixa) nunca se misturam.
-- 🔎 **Ranking de "maior aumento"** para ver onde a inflação da sua cesta está batendo.
+- 🔎 **Ranking de "maior aumento"** para ver onde a inflação da sua cesta está batendo, e de **oportunidades**, com o que está mais longe do maior preço que você já pagou.
+- 🛒 **Compara mercados** pela cesta de produtos em comum e mostra quanto você economiza comprando cada item no mais barato.
+- 📤 **Exporta em CSV** a lista de produtos com preços e variação.
+- 🧾 **Nota por dentro**: confira itens, desconto e total, e exclua a que entrou por engano.
 - 🧩 **Junta o mesmo produto entre mercados** (`CAFE 3 COR VAC 500G` ≈ `CAFE 3 CORAC 500 GR`): sugestão automática que você confirma, com IA opcional para filtrar os pares.
 - 🔁 **Idempotente**: escanear a mesma nota de novo não duplica nada; scans simultâneos da mesma nota consultam a SEFAZ uma única vez.
 - 📱 **PWA instalável**, com modo escuro e leitor de QR que funciona offline (wasm local).
@@ -34,11 +48,19 @@
 
 ## 📸 Telas
 
-|                                                                                                                                                                                                                      |                                                                                                                                                                             |
-| :------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------: | :-------------------------------------------------------------------------------------------------------------------------------------------------------------------------: |
-|                                 <img src="docs/screenshots/scan.png" width="300" alt="Tela de leitura do QR code" /><br/>**Ler nota**<br/>Escaneie o QR code ou cole a URL do cupom.                                 | <img src="docs/screenshots/products.png" width="300" alt="Lista de produtos com variação de preço" /><br/>**Produtos**<br/>Último preço e variação desde a primeira compra. |
-|                    <img src="docs/screenshots/product.png" width="300" alt="Gráfico da evolução de preço de um produto" /><br/>**Gráfico do produto**<br/>Um ponto por nota, com mínimo e máximo.                    |              <img src="docs/screenshots/product-dark.png" width="300" alt="Gráfico em modo escuro" /><br/>**Modo escuro**<br/>O mesmo gráfico com tema escuro.              |
-| <img src="docs/screenshots/merge.png" width="300" alt="Sugestão para juntar o mesmo produto de mercados diferentes" /><br/>**Juntar produtos**<br/>Confirme quando nomes de mercados diferentes são o mesmo produto. |                                                                                                                                                                             |
+<table>
+<tr>
+<td align="center"><img src=".github/assets/screenshots/markets.png" width="220" alt="Três mercados em ordem de preço da cesta e a cesta dividida, com economia de R$ 5,14" /><br/><b>Mercados</b><br/>Quem cobra menos pela sua cesta, e quanto dá para economizar dividindo.</td>
+<td align="center"><img src=".github/assets/screenshots/merge.png" width="220" alt="Sugestões para juntar o mesmo produto comprado em mercados diferentes" /><br/><b>Juntar produtos</b><br/>Confirme quando dois nomes são o mesmo produto.</td>
+<td align="center"><img src=".github/assets/screenshots/scan.png" width="220" alt="Tela Ler nota com o botão Escanear QR code e o campo para colar a URL" /><br/><b>Ler nota</b><br/>Escaneie o QR code ou cole a URL do cupom.</td>
+</tr>
+<tr>
+<td align="center"><img src=".github/assets/screenshots/receipts.png" width="220" alt="Lista de notas com mercado, data, número de itens e total" /><br/><b>Notas</b><br/>Tudo o que você importou, da mais recente para a mais antiga.</td>
+<td align="center"><img src=".github/assets/screenshots/receipt.png" width="220" alt="Nota aberta com o mercado, a data e cada item com quantidade e preço" /><br/><b>Nota por dentro</b><br/>Confira os itens e exclua o que entrou por engano.</td>
+</tr>
+</table>
+
+<sub>Telas do app rodando com notas e mercados fictícios.</sub>
 
 ## 🧠 Como funciona
 
@@ -52,6 +74,7 @@ flowchart LR
     C -- não --> E["422: nota não gravada"]
     C -- sim --> DB[("SQLite<br/>lojas · notas · produtos<br/>db/migrate.ts")]
     DB --> UI["📈 Linha de preço<br/>por produto<br/>web/src/pages/ProductPage.tsx"]
+    DB --> M["🛒 Cesta por mercado<br/>markets/repo.ts"]
     DB --> S["🧩 Sugestões de fusão<br/>(+ IA opcional)<br/>suggestions/service.ts · judge.ts"]
 ```
 
@@ -60,7 +83,7 @@ flowchart LR
 
 ## 📋 Requisitos
 
-- [Bun](https://bun.sh) 1.4 (o `Dockerfile` usa `oven/bun:1.4.4`). Não há Node nem npm no fluxo.
+- [Bun](https://bun.sh) 1.4 (o `Dockerfile` usa `oven/bun:1.4.4`). Node e npm não entram no fluxo.
 - Docker, só se for usar a imagem.
 
 ## 🚀 Começando
@@ -97,7 +120,7 @@ docker build -t preco-vivo .
 docker run -p 3000:3000 -e API_TOKEN=... -v preco-vivo-data:/data preco-vivo
 ```
 
-Imagem de ~70 MB, roda como usuário não-root, tem `HEALTHCHECK` em `GET /health` e serve API e PWA no mesmo endereço. Faça backup do volume `/data`.
+Imagem de ~70 MB, roda como usuário não-root, tem `HEALTHCHECK` em `GET /health` e serve API e PWA no mesmo endereço. Antes de copiar o banco, leia [backup e restauração](docs/operacao.md): copiar só o arquivo `.db` com o app aberto pode perder as últimas notas.
 
 ## 📱 No celular (PWA)
 
@@ -109,25 +132,28 @@ Para instalar:
 - **Android/Chrome**: menu → _Instalar app_
 - **iOS/Safari**: Compartilhar → _Adicionar à Tela de Início_
 
-O service worker guarda só o app. Respostas de `/api` nunca vão para o cache.
+O service worker guarda os arquivos do app, então ele abre sem internet depois da primeira visita. Respostas de `/api` nunca vão para o cache: importar notas e ver preços precisa do servidor.
 
 ## 🔌 API
 
-Todas as rotas `/api/*` exigem `Authorization: Bearer <API_TOKEN>`. As listas são paginadas (`limit` ≤ 100, `offset`).
+Todas as rotas `/api/*` exigem `Authorization: Bearer <API_TOKEN>`. As listas são paginadas (`limit` ≤ 100, `offset`). Exemplos com `curl` e a tabela de erros estão em [docs/api.md](docs/api.md).
 
-| Método  | Rota                                            | Descrição                                                          |
-| ------- | ----------------------------------------------- | ------------------------------------------------------------------ |
-| `POST`  | `/api/receipts`                                 | Importa `{ "url": "<URL do QR>" }` → `201` nova · `200` já existia |
-| `GET`   | `/api/receipts`                                 | Notas importadas, da mais recente para a mais antiga               |
-| `GET`   | `/api/products?q=&sort=recent\|variation\|name` | Produtos com primeiro/último preço, mínimo e máximo                |
-| `GET`   | `/api/products/:id`                             | Detalhe com a série de preços e os nomes em cada cupom             |
-| `GET`   | `/api/markets/compare`                          | Ranking de mercados pela cesta de produtos em comum                |
-| `PATCH` | `/api/products/:id`                             | Renomeia `{ "name": "…" }`                                         |
-| `POST`  | `/api/products/:id/merge`                       | Junta `{ "sourceIds": [..] }` neste produto                        |
-| `POST`  | `/api/suggestions/refresh`                      | Gera novas sugestões de fusão                                      |
-| `GET`   | `/api/suggestions`                              | Sugestões pendentes                                                |
-| `POST`  | `/api/suggestions/:id/accept` · `/dismiss`      | Confirma ou descarta                                               |
-| `GET`   | `/health`                                       | Health check público                                               |
+| Método   | Rota                                                   | Descrição                                                          |
+| -------- | ------------------------------------------------------ | ------------------------------------------------------------------ |
+| `POST`   | `/api/receipts`                                        | Importa `{ "url": "<URL do QR>" }` → `201` nova · `200` já existia |
+| `GET`    | `/api/receipts`                                        | Notas importadas, da mais recente para a mais antiga               |
+| `GET`    | `/api/receipts/:id`                                    | Uma nota com itens, desconto e valor pago                          |
+| `DELETE` | `/api/receipts/:id`                                    | Exclui a nota e os produtos que só existiam nela → `204`           |
+| `GET`    | `/api/products?q=&sort=recent\|variation\|name\|deals` | Produtos com primeiro/último preço, mínimo e máximo                |
+| `GET`    | `/api/products/export.csv?q=&sort=`                    | A mesma lista em CSV, até 5000 produtos                            |
+| `GET`    | `/api/products/:id`                                    | Detalhe com a série de preços e os nomes em cada cupom             |
+| `PATCH`  | `/api/products/:id`                                    | Renomeia `{ "name": "…" }`                                         |
+| `POST`   | `/api/products/:id/merge`                              | Junta `{ "sourceIds": [..] }` neste produto                        |
+| `GET`    | `/api/markets/compare`                                 | Mercados pela cesta de produtos em comum e a cesta dividida        |
+| `POST`   | `/api/suggestions/refresh`                             | Gera novas sugestões de fusão                                      |
+| `GET`    | `/api/suggestions`                                     | Sugestões pendentes                                                |
+| `POST`   | `/api/suggestions/:id/accept` · `/dismiss`             | Confirma ou descarta                                               |
+| `GET`    | `/health`                                              | Health check público                                               |
 
 ## 🔒 Segurança e privacidade
 
@@ -139,25 +165,11 @@ Todas as rotas `/api/*` exigem `Authorization: Bearer <API_TOKEN>`. As listas s�
 ## 🧪 Qualidade
 
 ```bash
-bun run test        # 50 testes: parser, SSRF, idempotência, concorrência, fusão, linhas de preço
+bun run test        # parser, SSRF, idempotência, concorrência, fusão, exclusão de nota, comparação de mercados, linhas de preço
 bun run typecheck   # tsc do servidor + build do web
 bun run lint        # Biome (lint + format)
 bun run lint:fix    # corrige o que o Biome aponta
 ```
-
-## 🚦 Gates de CI
-
-Os workflows em `.github/workflows/` chamam os reusables de `juninmd/base-actions`:
-
-| Workflow            | Quando roda                   | O que checa                                                                                                                                                                      |
-| ------------------- | ----------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `validate.yml`      | PR e push na `main`           | Varredura de segredos, `bun install --frozen-lockfile`, `bun run lint` (informativo, não reprova), `bun run test` e auditoria de dependências (reusable `reusable-validate.yml`) |
-| `security.yml`      | push na `main` e manual       | Varredura de segurança (reusable `reusable-security-scan.yml`)                                                                                                                   |
-| `sast.yml`          | push na `main` e manual       | SAST do filesystem (reusable `reusable-sast.yml`)                                                                                                                                |
-| `comments-scan.yml` | issues, PRs, reviews e manual | Varredura de segredos em issues, PRs e comentários (reusable `reusable-comments-scan.yml`)                                                                                       |
-| `docker.yml`        | push na `main` e manual       | Build e push da imagem Docker (reusable `reusable-docker-build.yml`)                                                                                                             |
-
-O CI não roda `bun run typecheck` (o raiz não tem script `build`). Rode `bun run lint`, `bun run typecheck` e `bun run test` localmente antes de abrir PR.
 
 ## 🤝 Contribuir
 
@@ -177,10 +189,19 @@ O CI não roda `bun run typecheck` (o raiz não tem script `build`). Rode `bun r
 ## 📁 Estrutura
 
 ```
-server/   Bun + Hono + bun:sqlite: nfce/ (url, fetch, parse), receipts/, products/, suggestions/
+server/   Bun + Hono + bun:sqlite: nfce/ (url, fetch, parse), receipts/, products/, markets/, suggestions/
 web/      Vite + React PWA: pages/, components/ (QrScanner, PriceChart), public/ (manifest, sw.js)
-docs/     screenshots, sonido-migration, evidence
+docs/     api, operação, CI, evidência de PRs e a migração para o Sonido
 ```
+
+## 📚 Documentação
+
+| Documento                                                 | O que tem                                               |
+| --------------------------------------------------------- | ------------------------------------------------------- |
+| [API](docs/api.md)                                        | exemplos com `curl`, códigos de erro e limites          |
+| [Operação](docs/operacao.md)                              | backup, restauração e atualização do app instalado      |
+| [CI](docs/ci.md)                                          | workflows e o que cada um checa                         |
+| [Migração para o Sonido](docs/sonido-migration/README.md) | componentes antigos lado a lado com os do design system |
 
 ## 📄 Licença
 

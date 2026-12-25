@@ -14,7 +14,7 @@ Preço Vivo: reads the QR code of an NFC-e (SEFAZ-SP), stores the items, and sho
 bun install
 bun run dev:server      # API on :3000
 bun run dev:web         # app on :5173
-bun run test            # server tests (bun test)
+bun run test            # server and web tests (bun test)
 bun run typecheck       # tsc --noEmit for server, then vite build for web
 bun run lint            # biome check .
 bun run lint:fix        # biome check --write .
@@ -25,7 +25,7 @@ bun run lint:fix        # biome check --write .
 - `server/src/nfce/`: URL validation, fetch, and parse of the NFC-e page. `server/src/errors.ts`: error types and HTTP status.
 - `server/src/receipts/`, `products/`, `suggestions/`: domain modules.
 - `server/test/`: fixtures and tests (`fixtures/nfce-sp.ts`).
-- `web/src/pages/`, `web/src/components/`: UI.
+- `web/src/pages/`, `web/src/components/`: UI. `web/src/chart.ts`: chart logic without the DOM. `web/test/`: its tests.
 - `docs/screenshots/`: README images.
 
 ## Configuration

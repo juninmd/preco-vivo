@@ -53,6 +53,17 @@ export type ProductDetail = {
   points: PricePoint[];
 };
 export type Suggestion = { id: number; a: number; b: number; nameA: string; nameB: string; reason: string };
+export type StoreComparison = {
+  id: number;
+  name: string;
+  items: number;
+  basketCents: number;
+  cheapestCents: number;
+  extraCents: number;
+  extraRatio: number;
+  bestCount: number;
+};
+export type MarketComparison = { productsConsidered: number; stores: StoreComparison[] };
 export type ProductSort = "recent" | "variation" | "name";
 
 const KEY = "preco-vivo:settings";
@@ -120,6 +131,7 @@ export const api = {
   products: (q: string, sort: ProductSort, offset: number) =>
     request<{ items: ProductStats[] }>("GET", `/api/products?${qs({ q, sort, limit: 30, offset })}`),
   product: (id: number) => request<ProductDetail>("GET", `/api/products/${id}`),
+  markets: () => request<MarketComparison>("GET", "/api/markets/compare"),
   rename: (id: number, name: string) => request<ProductDetail>("PATCH", `/api/products/${id}`, { name }),
   suggestions: () => request<{ items: Suggestion[] }>("GET", "/api/suggestions?limit=50"),
   refreshSuggestions: () => request<{ created: number }>("POST", "/api/suggestions/refresh"),

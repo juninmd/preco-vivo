@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from "react";
+import { MarketsPage } from "./pages/MarketsPage";
 import { ProductPage } from "./pages/ProductPage";
 import { ProductsPage } from "./pages/ProductsPage";
 import { ReceiptPage } from "./pages/ReceiptPage";
@@ -10,6 +11,7 @@ import { SuggestionsPage } from "./pages/SuggestionsPage";
 const TABS = [
   { href: "#/scan", label: "Ler nota" },
   { href: "#/products", label: "Produtos" },
+  { href: "#/markets", label: "Mercados" },
   { href: "#/receipts", label: "Notas" },
   { href: "#/suggestions", label: "Juntar" },
   { href: "#/settings", label: "Config" },
@@ -43,6 +45,8 @@ function Page({ hash }: { hash: string }) {
   switch (hash) {
     case "#/products":
       return <ProductsPage />;
+    case "#/markets":
+      return <MarketsPage />;
     case "#/receipts":
       return <ReceiptsPage />;
     case "#/suggestions":

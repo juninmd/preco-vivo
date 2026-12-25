@@ -158,16 +158,28 @@ td:not([class^="sn-"]) {
   background: var(--surface);
   border-top: 1px solid var(--border);
   padding-bottom: env(safe-area-inset-bottom);
+  /* Com a fonte do aparelho ampliada, a barra rola em vez de cortar abas. */
+  overflow-x: auto;
 }
+/* A largura segue o texto: com seis colunas iguais, os nomes longos encostavam no vizinho. */
 .tabs a {
-  flex: 1;
+  flex: 1 0 auto;
   text-align: center;
-  padding: 14px 2px;
+  white-space: nowrap;
+  padding: 14px 4px;
   min-height: 52px;
   color: var(--muted);
   text-decoration: none;
   font-size: 0.85rem;
   font-weight: 600;
+}
+.tabs a:focus-visible {
+  outline-offset: -3px;
+}
+@media (max-width: 430px) {
+  .tabs a {
+    font-size: 0.75rem;
+  }
 }
 .tabs a[aria-current="page"] {
   color: var(--accent);

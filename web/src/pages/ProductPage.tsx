@@ -115,7 +115,7 @@ export function ProductPage({ id }: { id: number }) {
           />
         </div>
       )}
-      <PriceChart points={chartPoints} />
+      <PriceChart key={unit} points={chartPoints} />
 
       <h2>Compras</h2>
       <DataTable

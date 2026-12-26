@@ -4,7 +4,7 @@ Preço Vivo: reads the QR code of an NFC-e (SEFAZ-SP), stores the items, and sho
 
 ## Stack
 
-- `server/`: Bun, Hono, `bun:sqlite`, TypeScript. Modules: `nfce/` (url, fetch, parse), `receipts/`, `products/`, `suggestions/`.
+- `server/`: Bun, Hono, `bun:sqlite`, TypeScript. Modules: `nfce/` (url, fetch, parse), `receipts/`, `products/`, `markets/`, `suggestions/`.
 - `web/`: Vite and React 19 PWA (`pages/`, `components/`).
 - Biome for lint and format (`biome.json`). Bun is the package manager (`bun.lock`).
 
@@ -23,10 +23,9 @@ bun run lint:fix        # biome check --write .
 ## Structure
 
 - `server/src/nfce/`: URL validation, fetch, and parse of the NFC-e page. `server/src/errors.ts`: error types and HTTP status.
-- `server/src/receipts/`, `products/`, `suggestions/`: domain modules.
+- `server/src/receipts/`, `products/`, `markets/`, `suggestions/`: domain modules.
 - `server/test/`: fixtures and tests (`fixtures/nfce-sp.ts`).
 - `web/src/pages/`, `web/src/components/`: UI.
-- `docs/screenshots/`: README images.
 
 ## Configuration
 
@@ -40,7 +39,12 @@ bun run lint:fix        # biome check --write .
 
 ## Gotchas
 
-- Merging to `main` builds and publishes the Docker image (`docker.yml`).
+- README images live in `.github/assets/screenshots/`; long docs (API, operations, CI) in `docs/`.
+- Merging to `main` publishes the Docker image (`docker.yml`). A `feat`, `fix` or `perf` commit also creates a version tag and a GitHub release (`release.yml`).
+- `web/public/sw.js` has two slots, `BUILD` and `ASSETS`, that `web/vite-sw.ts` fills at build time. Keep both lines byte for byte or the build fails on purpose.
+- Prices are integer cents and are compared only within the same unit (`UN` against `UN`, never against a box).
+- SQLite runs in WAL mode: copy the database with `VACUUM INTO`, not `cp` (`docs/operacao.md`).
+- Receipt names come without accents. Search folds both sides (`server/src/products/repo.ts`), so keep new text filters folded too.
 - An invalid or inconsistent receipt fails with 422 and writes nothing. Keep that behavior.
 
 ## Do not

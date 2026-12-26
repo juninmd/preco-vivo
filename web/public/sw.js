@@ -1,11 +1,14 @@
-const CACHE = "preco-vivo-v1";
+// Filled at build time by vite-sw.ts: hash of this build and its /assets files.
+const BUILD = "dev";
+const ASSETS = [];
+const CACHE = `preco-vivo-${BUILD}`;
 const SHELL = ["/", "/index.html", "/manifest.webmanifest", "/favicon.svg", "/icon-192.png", "/icon-512.png"];
 
 self.addEventListener("install", (event) => {
   event.waitUntil(
     caches
       .open(CACHE)
-      .then((c) => c.addAll(SHELL))
+      .then((c) => c.addAll([...SHELL, ...ASSETS]))
       .then(() => self.skipWaiting()),
   );
 });
@@ -37,7 +40,12 @@ self.addEventListener("fetch", (event) => {
         (hit) =>
           hit ||
           fetch(req).then((res) => {
-            if (res.ok) caches.open(CACHE).then((c) => c.put(req, res.clone()));
+            // Clone before handing the response over: once the page reads it, clone() throws.
+            const isPage = (res.headers.get("content-type") ?? "").includes("text/html");
+            if (res.ok && !isPage) {
+              const copy = res.clone();
+              event.waitUntil(caches.open(CACHE).then((c) => c.put(req, copy)));
+            }
             return res;
           }),
       ),

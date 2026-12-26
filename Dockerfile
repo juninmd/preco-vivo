@@ -18,5 +18,5 @@ RUN mkdir -p /data && chown bun:bun /data
 USER bun
 VOLUME /data
 EXPOSE 3000
-HEALTHCHECK --interval=30s --timeout=3s CMD ["bun", "-e", "const r = await fetch('http://127.0.0.1:3000/health'); process.exit(r.ok ? 0 : 1)"]
+HEALTHCHECK --interval=30s --timeout=3s CMD ["bun", "-e", "const r = await fetch(`http://127.0.0.1:${process.env.PORT || 3000}/health`); process.exit(r.ok ? 0 : 1)"]
 CMD ["bun", "server.js"]

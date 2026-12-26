@@ -1,7 +1,7 @@
 import type { Database } from "bun:sqlite";
 import { UserError } from "../errors";
 
-export type ProductSort = "recent" | "variation" | "name";
+export type ProductSort = "recent" | "variation" | "name" | "deals";
 
 export type ProductStats = {
   id: number;
@@ -31,6 +31,8 @@ const ORDER: Record<ProductSort, string> = {
   recent: "lastSeen DESC, id DESC",
   variation: "(lastCents - firstCents) * 1.0 / firstCents DESC, id DESC",
   name: "name COLLATE NOCASE ASC, id ASC",
+  deals:
+    "CASE WHEN maxCents > 0 THEN (maxCents - lastCents) * 1.0 / maxCents ELSE 0 END DESC, name COLLATE NOCASE ASC, id ASC",
 };
 
 const POINTS = (where = "") => `

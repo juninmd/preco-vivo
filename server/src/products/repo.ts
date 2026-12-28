@@ -102,9 +102,14 @@ export function createProductRepo(db: Database) {
     ReturnType<Database["query"]>
   >;
   const one = db.query("SELECT id, name, unit FROM products WHERE id = ?");
+  // Cap the series at the 1000 most recent points: ordering ascending
+  // before the LIMIT would silently drop the newest purchases, which are
+  // exactly what the price line is for. Re-sort ascending for the chart.
   const series = db.query(
-    `SELECT receiptId, issuedAt, price AS unitPriceCents, qty, unit, storeName
-     FROM (${POINTS("AND a.product_id = ?1")}) ORDER BY issuedAt, receiptId, firstItem LIMIT 1000`,
+    `SELECT receiptId, issuedAt, price AS unitPriceCents, qty, unit, storeName FROM (
+       SELECT * FROM (${POINTS("AND a.product_id = ?1")})
+       ORDER BY issuedAt DESC, receiptId DESC, firstItem DESC LIMIT 1000
+     ) ORDER BY issuedAt, receiptId, firstItem`,
   );
   const aliases = db.query(
     `SELECT a.description, a.store_code AS storeCode, s.name AS storeName

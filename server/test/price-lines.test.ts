@@ -95,4 +95,32 @@ describe("price lines with real wholesale receipts", () => {
     const [point] = (await call("GET", `/api/products/${id}`)).body.points;
     expect([point.unitPriceCents, point.qty]).toEqual([1100, 3]);
   });
+
+  test("the 1000-point cap keeps the most recent purchases, oldest first", async () => {
+    const { call, db } = setup();
+    db.run("INSERT INTO stores (id, cnpj, name) VALUES (1, '00000000000100', 'Loja')");
+    db.run("INSERT INTO products (id, name, unit) VALUES (1, 'CAFE', 'UN')");
+    db.run(
+      "INSERT INTO product_aliases (id, store_id, store_code, description, product_id) VALUES (1, 1, 'c1', 'CAFE', 1)",
+    );
+    const receipt = db.query(
+      "INSERT INTO receipts (id, access_key, store_id, issued_at, item_count, total_cents, discount_cents, paid_cents) VALUES (?, ?, 1, ?, 1, ?, 0, ?)",
+    );
+    const item = db.query(
+      "INSERT INTO receipt_items (receipt_id, line, alias_id, qty, unit, unit_price_cents, total_cents) VALUES (?, 1, 1, 1, 'UN', ?, ?)",
+    );
+    db.transaction(() => {
+      for (let i = 0; i < 1005; i++) {
+        const issuedAt = new Date(Date.UTC(2020, 0, 1 + i)).toISOString();
+        receipt.run(i + 1, String(i).padStart(44, "0"), issuedAt, 1000 + i, 1000 + i);
+        item.run(i + 1, 1000 + i, 1000 + i);
+      }
+    })();
+    const { body } = await call("GET", "/api/products/1");
+    expect(body.points).toHaveLength(1000);
+    expect(body.points[0].unitPriceCents).toBe(1005);
+    expect(body.points.at(-1).unitPriceCents).toBe(2004);
+    const prices = body.points.map((x: { unitPriceCents: number }) => x.unitPriceCents);
+    expect(prices).toEqual([...prices].sort((a, b) => a - b));
+  });
 });

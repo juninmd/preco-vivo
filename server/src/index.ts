@@ -1,14 +1,32 @@
 import { mkdirSync } from "node:fs";
 import { dirname } from "node:path";
 import { createApp } from "./app";
-import { loadConfig } from "./config";
+import { type Config, loadConfig } from "./config";
 import { openDb } from "./db/migrate";
 import { createSefazFetcher } from "./nfce/fetch";
 import { createLlmJudge } from "./suggestions/judge";
 
-const config = loadConfig();
-mkdirSync(dirname(config.dbPath), { recursive: true });
-const db = openDb(config.dbPath);
+function startup() {
+  let config: Config;
+  try {
+    config = loadConfig();
+  } catch (error) {
+    console.error(error instanceof Error ? error.message : "Configuração inválida");
+    process.exit(1);
+  }
+  try {
+    mkdirSync(dirname(config.dbPath), { recursive: true });
+    return { config, db: openDb(config.dbPath) };
+  } catch (error) {
+    console.error(
+      "DB_PATH: não foi possível abrir ou inicializar o banco.",
+      error instanceof Error ? error.message : "",
+    );
+    process.exit(1);
+  }
+}
+
+const { config, db } = startup();
 
 const app = createApp({
   db,

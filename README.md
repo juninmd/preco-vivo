@@ -100,16 +100,16 @@ Abra o app, vá em **Config** e cole o `API_TOKEN`. Endereço vazio significa o 
 <details>
 <summary><b>Variáveis de ambiente</b></summary>
 
-| Variável       | Padrão                                                          | Para quê                                                                                             | Exemplo                                           |
-| -------------- | --------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------- | ------------------------------------------------- |
-| `API_TOKEN`    | obrigatório                                                     | Token Bearer exigido em `/api/*` (mín. 24 caracteres)                                                | `troque-por-um-segredo-com-24-caracteres-ou-mais` |
-| `PORT`         | `3000`                                                          | Porta HTTP                                                                                           | `8080`                                            |
-| `DB_PATH`      | `data/preco-vivo.db`                                            | Arquivo SQLite (modo WAL)                                                                            | `/data/preco-vivo.db`                             |
-| `CORS_ORIGINS` | `http://localhost:5173,https://localhost,capacitor://localhost` | Origens liberadas para chamar a API                                                                  | `https://app.exemplo.com`                         |
-| `WEB_DIST`     | vazio                                                           | Pasta do build do web para servir junto                                                              | `web/dist`                                        |
-| `LLM_BASE_URL` | vazio                                                           | Gateway compatível com OpenAI (ex.: LiteLLM) para filtrar sugestões; precisa de `LLM_API_KEY` também | `https://llm.exemplo.com/v1`                      |
-| `LLM_API_KEY`  | vazio                                                           | Chave do gateway acima                                                                               | `<sua-chave>`                                     |
-| `LLM_MODEL`    | `cloud/llama-8b`                                                | Modelo pedido ao gateway                                                                             | `cloud/llama-8b`                                  |
+| Variável       | Padrão                                                          | Para quê                                                                                   | Exemplo                      |
+| -------------- | --------------------------------------------------------------- | ------------------------------------------------------------------------------------------ | ---------------------------- |
+| `API_TOKEN`    | obrigatório                                                     | Token Bearer exigido em `/api/*` (mín. 24 caracteres)                                      | `<gere um segredo próprio>`  |
+| `PORT`         | `3000`                                                          | Porta HTTP de 1 a 65535                                                                    | `8080`                       |
+| `DB_PATH`      | `data/preco-vivo.db`                                            | Arquivo SQLite com permissão de escrita (modo WAL)                                         | `/data/preco-vivo.db`        |
+| `CORS_ORIGINS` | `http://localhost:5173,https://localhost,capacitor://localhost` | Origens exatas, sem `*`, caminho ou barra final. Vazio desativa o acesso de outras origens | `https://app.exemplo.com`    |
+| `WEB_DIST`     | vazio                                                           | Pasta do build do web para servir junto                                                    | `web/dist`                   |
+| `LLM_BASE_URL` | vazio                                                           | Gateway compatível com OpenAI via HTTPS (HTTP só para `localhost` ou `127.0.0.1`)          | `https://llm.exemplo.com/v1` |
+| `LLM_API_KEY`  | vazio                                                           | Informe junto com `LLM_BASE_URL`. Deixe ambos vazios para desativar a IA                   | `<sua-chave>`                |
+| `LLM_MODEL`    | `cloud/llama-8b`                                                | Modelo do gateway. Omita para usar o padrão. Com IA ativa, não deixe vazio                 | `cloud/llama-8b`             |
 
 </details>
 
